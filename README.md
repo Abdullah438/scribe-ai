@@ -1,29 +1,73 @@
-# Create T3 App
+# Scribe
 
-This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
+AI-powered writing assistant with grammar checking (LanguageTool), document editing, and AI rewrites (Ollama).
 
-## What's next? How do I make an app with this?
+## Stack
 
-We try to keep this project as simple as possible, so you can start with just the scaffolding we set up for you, and add additional things later when they become necessary.
-
-If you are not familiar with the different technologies used in this project, please refer to the respective docs. If you still are in the wind, please join our [Discord](https://t3.gg/discord) and ask for help.
-
-- [Next.js](https://nextjs.org)
-- [NextAuth.js](https://next-auth.js.org)
-- [Prisma](https://prisma.io)
-- [Drizzle](https://orm.drizzle.team)
-- [Tailwind CSS](https://tailwindcss.com)
+- [Next.js 15](https://nextjs.org) (App Router)
+- [Supabase Auth](https://supabase.com/docs/guides/auth) + Postgres
+- [Drizzle ORM](https://orm.drizzle.team)
 - [tRPC](https://trpc.io)
+- [Tiptap](https://tiptap.dev) editor
+- [shadcn/ui](https://ui.shadcn.com) + Tailwind CSS
 
-## Learn More
+## Getting started
 
-To learn more about the [T3 Stack](https://create.t3.gg/), take a look at the following resources:
+1. Copy `.env.example` to `.env` and fill in your Supabase and database values.
+2. Install dependencies and run the dev server:
 
-- [Documentation](https://create.t3.gg/)
-- [Learn the T3 Stack](https://create.t3.gg/en/faq#what-learning-resources-are-currently-available) — Check out these awesome tutorials
+```bash
+pnpm install
+pnpm dev
+```
 
-You can check out the [create-t3-app GitHub repository](https://github.com/t3-oss/create-t3-app) — your feedback and contributions are welcome!
+3. Push the database schema:
 
-## How do I deploy this?
+```bash
+pnpm db:push
+```
 
-Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/vercel), [Netlify](https://create.t3.gg/en/deployment/netlify) and [Docker](https://create.t3.gg/en/deployment/docker) for more information.
+4. Run local AI services (optional but required for full functionality):
+   - **LanguageTool** at `LANGUAGETOOL_BASE_URL` (default `http://localhost:8081`)
+   - **Ollama** at `OLLAMA_BASE_URL` (default `http://localhost:11434`)
+
+## Auth email templates
+
+Signup verification and password reset emails are sent by **Supabase Auth**. Branded HTML templates live in [`supabase/email-templates/`](./supabase/email-templates/).
+
+| Email | Template file | Supabase dashboard section |
+|-------|---------------|----------------------------|
+| New user verification | `confirm-signup.html` | **Confirm signup** |
+| Forgot password | `reset-password.html` | **Reset password** |
+
+### Setup
+
+1. Supabase Dashboard → **Authentication** → **URL Configuration**
+   - **Site URL**: your app URL (e.g. `http://localhost:3000` or production domain)
+   - **Redirect URLs**: add `/auth/callback` and `/auth/reset-password`
+2. **Authentication** → **Email Templates**
+   - Paste the subject from each `*-subject.txt` file
+   - Paste the HTML body from each `.html` file
+
+See [`supabase/email-templates/README.md`](./supabase/email-templates/README.md) for full details, template variables, and optional custom SMTP.
+
+## Scripts
+
+| Command | Description |
+|---------|-------------|
+| `pnpm dev` | Start dev server |
+| `pnpm build` | Production build |
+| `pnpm check` | Lint + typecheck |
+| `pnpm db:push` | Push schema to database |
+| `pnpm db:studio` | Open Drizzle Studio |
+| `pnpm deploy` | Build and reload via PM2 |
+
+## Deployment
+
+Production deploy uses PM2 (`ecosystem.config.cjs`). After configuring env vars on the server:
+
+```bash
+pnpm deploy
+```
+
+Ensure Supabase redirect URLs and email templates are configured for your production domain before going live.
